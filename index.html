@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>今天，你還好嗎？</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #fdf6ec;
+    --warm1: #f4a261;
+    --warm2: #e76f51;
+    --warm3: #e9c46a;
+    --warm4: #f3d5b5;
+    --warm5: #ffb347;
+    --brown: #7a4f3a;
+    --brown-light: #a0704f;
+    --text: #4a3728;
+    --text-light: #7a6555;
+    --shadow: rgba(122, 79, 58, 0.15);
+  }
+
+  body {
+    min-height: 100vh;
+    background: var(--cream);
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(244,162,97,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, rgba(233,196,106,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse at 60% 10%, rgba(231,111,81,0.10) 0%, transparent 50%);
+    font-family: 'Noto Sans TC', sans-serif;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 480px;
+  }
+
+  /* ── Header ── */
+  .header {
+    text-align: center;
+    margin-bottom: 2.2rem;
+    animation: fadeDown 0.7s ease both;
+  }
+  .header h1 {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--brown);
+    letter-spacing: 0.06em;
+    line-height: 1.3;
+  }
+  .header p {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--text-light);
+    font-weight: 300;
+    letter-spacing: 0.04em;
+  }
+  .dot-deco {
+    display: inline-block;
+    width: 6px; height: 6px;
+    background: var(--warm1);
+    border-radius: 50%;
+    margin: 0.7rem auto 0;
+  }
+
+  /* ── Grid ── */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  .card {
+    background: #fff8f0;
+    border: 2px solid transparent;
+    border-radius: 20px;
+    padding: 1.8rem 1rem 1.6rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(.34,1.56,.64,1);
+    box-shadow: 0 4px 18px var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--card-grad);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    border-radius: inherit;
+  }
+  .card:hover::before, .card.active::before { opacity: 1; }
+
+  .card:hover { transform: translateY(-4px) scale(1.03); box-shadow: 0 10px 28px var(--shadow); }
+  .card.active { border-color: var(--warm1); transform: scale(1.04); }
+
+  .card-work   { --card-grad: linear-gradient(135deg, rgba(244,162,97,0.18), rgba(243,213,181,0.22)); }
+  .card-social { --card-grad: linear-gradient(135deg, rgba(233,196,106,0.2), rgba(255,179,71,0.18)); }
+  .card-love   { --card-grad: linear-gradient(135deg, rgba(231,111,81,0.18), rgba(244,162,97,0.15)); }
+  .card-other  { --card-grad: linear-gradient(135deg, rgba(160,112,79,0.15), rgba(243,213,181,0.2)); }
+
+  .card-icon {
+    font-size: 2.2rem;
+    margin-bottom: 0.6rem;
+    display: block;
+    position: relative;
+    z-index: 1;
+    transition: transform 0.2s;
+  }
+  .card:hover .card-icon { transform: scale(1.15) rotate(-5deg); }
+
+  .card-label {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--brown);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── Custom input (Other) ── */
+  .other-input-wrap {
+    display: none;
+    margin-top: 0.6rem;
+    position: relative;
+    z-index: 1;
+  }
+  .other-input-wrap.show { display: block; animation: fadeUp 0.3s ease both; }
+  .other-input {
+    width: 100%;
+    border: none;
+    border-bottom: 2px solid var(--warm1);
+    background: transparent;
+    padding: 0.3rem 0.2rem;
+    font-size: 0.85rem;
+    color: var(--brown);
+    font-family: 'Noto Sans TC', sans-serif;
+    text-align: center;
+    outline: none;
+  }
+  .other-input::placeholder { color: var(--brown-light); opacity: 0.7; }
+
+  /* ── Slider Panel ── */
+  .slider-panel {
+    display: none;
+    margin-top: 1.4rem;
+    background: #fff8f0;
+    border-radius: 24px;
+    padding: 1.8rem 1.6rem 1.4rem;
+    box-shadow: 0 6px 24px var(--shadow);
+    animation: fadeUp 0.5s cubic-bezier(.34,1.3,.64,1) both;
+  }
+  .slider-panel.show { display: block; }
+
+  .slider-title {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--brown);
+    text-align: center;
+    margin-bottom: 1.4rem;
+  }
+  .slider-title span { color: var(--warm2); }
+
+  .slider-track {
+    position: relative;
+    margin: 0 0.2rem 0.4rem;
+  }
+
+  input[type=range] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 8px;
+    border-radius: 10px;
+    background: linear-gradient(to right, var(--warm1) 0%, var(--warm3) 50%, var(--warm2) 100%);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid var(--warm1);
+    box-shadow: 0 3px 10px rgba(244,162,97,0.45);
+    transition: transform 0.15s, box-shadow 0.15s;
+    cursor: grab;
+  }
+  input[type=range]:active::-webkit-slider-thumb {
+    transform: scale(1.2);
+    box-shadow: 0 4px 16px rgba(244,162,97,0.6);
+    cursor: grabbing;
+  }
+
+  .slider-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--text-light);
+    margin-top: 0.5rem;
+    padding: 0 2px;
+  }
+
+  .score-display {
+    text-align: center;
+    margin: 1rem 0 0.4rem;
+  }
+  .score-num {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--warm2);
+    line-height: 1;
+    transition: color 0.3s;
+  }
+  .score-label {
+    font-size: 0.78rem;
+    color: var(--text-light);
+    margin-top: 0.2rem;
+  }
+
+  .confirm-btn {
+    display: block;
+    width: 100%;
+    margin-top: 1.2rem;
+    padding: 0.85rem;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(135deg, var(--warm1), var(--warm2));
+    color: #fff;
+    font-family: 'Noto Serif TC', serif;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(231,111,81,0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .confirm-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(231,111,81,0.5); }
+  .confirm-btn:active { transform: scale(0.98); }
+
+  /* ── Result Panel ── */
+  .result-panel {
+    display: none;
+    margin-top: 1.2rem;
+    border-radius: 24px;
+    padding: 1.8rem 1.6rem;
+    animation: fadeUp 0.5s cubic-bezier(.34,1.3,.64,1) both;
+    position: relative;
+    overflow: hidden;
+  }
+  .result-panel.show { display: block; }
+
+  .result-panel.low {
+    background: linear-gradient(135deg, #fff5e6, #fdebd0);
+    border: 2px solid rgba(244,162,97,0.35);
+  }
+  .result-panel.mid {
+    background: linear-gradient(135deg, #fff8e6, #fef3cd);
+    border: 2px solid rgba(233,196,106,0.45);
+  }
+  .result-panel.high {
+    background: linear-gradient(135deg, #fff0eb, #fde0d8);
+    border: 2px solid rgba(231,111,81,0.35);
+  }
+
+  .result-emoji { font-size: 2.4rem; display: block; text-align: center; margin-bottom: 0.8rem; }
+  .result-title {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--brown);
+    text-align: center;
+    margin-bottom: 1rem;
+  }
+  .result-body {
+    font-size: 0.9rem;
+    color: var(--text);
+    line-height: 1.85;
+    font-weight: 400;
+  }
+  .result-body p { margin-bottom: 0.6rem; }
+  .tip-block {
+    background: rgba(255,255,255,0.6);
+    border-radius: 14px;
+    padding: 0.9rem 1rem;
+    margin-bottom: 0.7rem;
+  }
+  .tip-block strong { color: var(--warm2); font-family: 'Noto Serif TC', serif; }
+
+  .resource-link {
+    display: block;
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    background: linear-gradient(135deg, var(--warm2), var(--warm1));
+    color: #fff;
+    text-decoration: none;
+    border-radius: 14px;
+    text-align: center;
+    font-weight: 500;
+    font-size: 0.88rem;
+    box-shadow: 0 4px 12px rgba(231,111,81,0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .resource-link:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(231,111,81,0.45); }
+
+  .reset-btn {
+    display: block;
+    margin: 1.2rem auto 0;
+    background: none;
+    border: 2px solid var(--warm1);
+    color: var(--brown);
+    border-radius: 50px;
+    padding: 0.55rem 1.8rem;
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+  .reset-btn:hover { background: var(--warm1); color: #fff; }
+
+  /* ── Decorative ── */
+  .deco-circle {
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .deco-1 {
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(244,162,97,0.12) 0%, transparent 70%);
+    top: -80px; left: -80px;
+  }
+  .deco-2 {
+    width: 250px; height: 250px;
+    background: radial-gradient(circle, rgba(233,196,106,0.12) 0%, transparent 70%);
+    bottom: -60px; right: -60px;
+  }
+
+  /* ── Animations ── */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="deco-circle deco-1"></div>
+<div class="deco-circle deco-2"></div>
+
+<div class="container">
+
+  <div class="header">
+    <h1>今天，你還好嗎？</h1>
+    <p>選一個最近讓你煩心的事情</p>
+    <span class="dot-deco"></span>
+  </div>
+
+  <!-- Category Grid -->
+  <div class="grid" id="grid">
+    <div class="card card-work" data-cat="work" onclick="selectCard(this)">
+      <span class="card-icon">💼</span>
+      <div class="card-label">工作</div>
+    </div>
+    <div class="card card-social" data-cat="social" onclick="selectCard(this)">
+      <span class="card-icon">🤝</span>
+      <div class="card-label">人際</div>
+    </div>
+    <div class="card card-love" data-cat="love" onclick="selectCard(this)">
+      <span class="card-icon">🌷</span>
+      <div class="card-label">感情</div>
+    </div>
+    <div class="card card-other" data-cat="other" onclick="selectCard(this)">
+      <span class="card-icon">✨</span>
+      <div class="card-label">其他</div>
+      <div class="other-input-wrap" id="otherWrap">
+        <input class="other-input" id="otherInput" type="text" maxlength="20" placeholder="說說看是什麼…" onclick="event.stopPropagation()">
+      </div>
+    </div>
+  </div>
+
+  <!-- Slider Panel -->
+  <div class="slider-panel" id="sliderPanel">
+    <div class="slider-title">煩惱指數有多高呢？<br><span id="catLabel"></span></div>
+    <div class="score-display">
+      <div class="score-num" id="scoreNum">5</div>
+      <div class="score-label">/ 10</div>
+    </div>
+    <div class="slider-track">
+      <input type="range" id="slider" min="0" max="10" value="5" oninput="updateScore(this.value)">
+    </div>
+    <div class="slider-labels"><span>😌 0</span><span>5</span><span>😰 10</span></div>
+    <button class="confirm-btn" onclick="confirm()">確認</button>
+  </div>
+
+  <!-- Result Panel -->
+  <div class="result-panel" id="resultPanel">
+    <span class="result-emoji" id="resEmoji"></span>
+    <div class="result-title" id="resTitle"></div>
+    <div class="result-body" id="resBody"></div>
+    <button class="reset-btn" onclick="reset()">重新選擇</button>
+  </div>
+
+</div>
+
+<script>
+  let selected = null;
+
+  const catNames = {
+    work: '工作上的煩惱',
+    social: '人際關係的煩惱',
+    love: '感情上的煩惱',
+    other: '其他煩惱'
+  };
+
+  // ── Random message pools ──────────────────────────────────────────
+
+  const lowMessages = [
+    {
+      emoji: '🍵',
+      title: '你已經很不容易了',
+      lines: [
+        '有煩惱代表你很認真地在面對生活，這本身就很值得被看見。',
+        '今天的你不必完美，也不必解決所有事情。',
+        '🌿 就讓自己喘口氣吧，你值得被好好對待。'
+      ]
+    },
+    {
+      emoji: '☕',
+      title: '謝謝你願意面對這些',
+      lines: [
+        '能夠察覺自己的煩惱，已經是很有勇氣的一步。',
+        '你不需要立刻找到答案，有時候只是陪著自己就夠了。',
+        '🌸 今天，給自己一個溫柔的擁抱。'
+      ]
+    },
+    {
+      emoji: '🌼',
+      title: '慢慢來，沒關係的',
+      lines: [
+        '生活裡總有一些小浪，有時候只要等它過去就好。',
+        '你已經在認真過日子了，這很了不起。',
+        '🍂 給自己一點時間，一切都會慢慢清晰的。'
+      ]
+    },
+    {
+      emoji: '🫖',
+      title: '你比你想的更堅強',
+      lines: [
+        '能走到今天，表示你每次都撐過來了。',
+        '不需要假裝什麼都沒事，但也不要忘記你有多厲害。',
+        '🌙 今晚好好睡一覺，明天是新的開始。'
+      ]
+    },
+    {
+      emoji: '🌻',
+      title: '煩惱也是生命的一部分',
+      lines: [
+        '沒有人的生活是一帆風順的，你不是例外，也不孤單。',
+        '偶爾停下來，對自己說一句：我今天辛苦了。',
+        '✨ 你值得被溫柔以待，從你自己開始。'
+      ]
+    },
+    {
+      emoji: '🍃',
+      title: '感謝你對自己的誠實',
+      lines: [
+        '承認有煩惱需要勇氣，你做到了。',
+        '不必把所有事情都扛在肩上，讓自己輕一點吧。',
+        '🌊 深呼吸，此刻的你已經足夠了。'
+      ]
+    }
+  ];
+
+  const midSets = [
+    {
+      emoji: '🌤️',
+      title: '壓力有點大，照顧自己很重要',
+      tips: [
+        { icon: '🏃', label: '運動', text: '每天 20 分鐘快走或伸展，幫助身體釋放壓力荷爾蒙，心情會跟著鬆動。' },
+        { icon: '🌙', label: '作息', text: '固定時間上床，睡前一小時遠離螢幕，讓大腦有機會真正休息。' },
+        { icon: '🥗', label: '飲食', text: '多喝水、減少咖啡因與精緻糖，色彩豐富的蔬果是壓力下最好的朋友。' }
+      ]
+    },
+    {
+      emoji: '🌊',
+      title: '身體需要你多一點關注',
+      tips: [
+        { icon: '🧘', label: '冥想', text: '每天 10 分鐘靜坐或腹式呼吸，讓神經系統從緊繃中緩和下來。' },
+        { icon: '🌅', label: '作息', text: '試著在固定時間起床，曬曬早晨的陽光，幫助穩定睡眠節律。' },
+        { icon: '🍊', label: '飲食', text: '壓力期間特別需要維生素 C 和鎂，柑橘類、堅果、深綠葉菜都很棒。' }
+      ]
+    },
+    {
+      emoji: '🌿',
+      title: '讓身體幫你消化壓力',
+      tips: [
+        { icon: '🚴', label: '運動', text: '有氧運動能促進腦內啡分泌，哪怕只是騎腳踏車或跳繩 15 分鐘也有效。' },
+        { icon: '🛁', label: '作息', text: '睡前泡個熱水澡或泡腳，讓體溫下降的過程自然引導你進入睡眠。' },
+        { icon: '🫖', label: '飲食', text: '洋甘菊茶或薰衣草茶有助於放鬆，睡前來一杯溫暖的儀式感。' }
+      ]
+    },
+    {
+      emoji: '🏔️',
+      title: '照顧好身體，才有力氣面對一切',
+      tips: [
+        { icon: '🤸', label: '運動', text: '試試瑜伽或肌力訓練，不只燃燒壓力，也能找回對身體的掌控感。' },
+        { icon: '🌜', label: '作息', text: '設定「關機時間」，每天固定一個時段不看訊息，讓大腦真正下班。' },
+        { icon: '🫐', label: '飲食', text: '莓果類、黑巧克力、魚類富含抗氧化物和 Omega-3，是壓力期的大腦燃料。' }
+      ]
+    }
+  ];
+
+  const highMessages = [
+    {
+      emoji: '🫂',
+      title: '有時候，說出來就好多了',
+      intro: '當煩惱壓得很重，一個人扛不容易。跟信任的人說說話，或者讓專業的人陪你走一段，都是很勇敢的選擇。'
+    },
+    {
+      emoji: '💙',
+      title: '你不必一個人扛著這些',
+      intro: '重壓之下，尋求幫助不是軟弱，而是對自己最好的照顧。讓別人陪你說說話，你值得被好好聆聽。'
+    },
+    {
+      emoji: '🕊️',
+      title: '說出來，是走向好轉的第一步',
+      intro: '把心裡的重量說出口，有時候就已經輕了一半。專業的陪伴可以幫你看見那些自己看不清楚的地方。'
+    },
+    {
+      emoji: '🌙',
+      title: '黑暗裡也有人願意陪你',
+      intro: '有些事情壓著久了，會讓人忘記還有出口。但出口一直都在，而且有人願意陪你一起找到它。'
+    }
+  ];
+
+  function pick(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  // ─────────────────────────────────────────────────────────────────
+
+  function selectCard(el) {
+    document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    selected = el.dataset.cat;
+
+    const wrap = document.getElementById('otherWrap');
+    if (selected === 'other') {
+      wrap.classList.add('show');
+      setTimeout(() => document.getElementById('otherInput').focus(), 100);
+    } else {
+      wrap.classList.remove('show');
+    }
+
+    const panel = document.getElementById('sliderPanel');
+    panel.classList.add('show');
+    document.getElementById('resultPanel').classList.remove('show');
+
+    const label = selected === 'other'
+      ? (document.getElementById('otherInput').value || '其他煩惱')
+      : catNames[selected];
+    document.getElementById('catLabel').textContent = '關於' + label;
+  }
+
+  function updateScore(val) {
+    document.getElementById('scoreNum').textContent = val;
+    const colors = ['#6dbf7f','#85c97a','#a8d46f','#c8db6a','#e3d565','#f4c35c','#f4a85a','#f08c5a','#e87050','#e05840','#d43a2a'];
+    document.getElementById('scoreNum').style.color = colors[val];
+  }
+
+  function confirm() {
+    const score = parseInt(document.getElementById('slider').value);
+    const resPanel = document.getElementById('resultPanel');
+    resPanel.classList.remove('show', 'low', 'mid', 'high');
+
+    const emoji = document.getElementById('resEmoji');
+    const title = document.getElementById('resTitle');
+    const body  = document.getElementById('resBody');
+
+    if (score <= 6) {
+      const msg = pick(lowMessages);
+      resPanel.classList.add('low');
+      emoji.textContent = msg.emoji;
+      title.textContent = msg.title;
+      body.innerHTML = `
+        <p>${msg.lines[0]}</p>
+        <p>${msg.lines[1]}</p>
+        <p style="text-align:center;font-size:1.05rem;color:var(--warm2);font-family:'Noto Serif TC',serif;margin-top:0.8rem;">
+          ${msg.lines[2]}
+        </p>
+      `;
+
+    } else if (score <= 8) {
+      const set = pick(midSets);
+      resPanel.classList.add('mid');
+      emoji.textContent = set.emoji;
+      title.textContent = set.title;
+      body.innerHTML = set.tips.map(t => `
+        <div class="tip-block">
+          <strong>${t.icon} ${t.label}</strong><br>${t.text}
+        </div>
+      `).join('');
+
+    } else {
+      const msg = pick(highMessages);
+      resPanel.classList.add('high');
+      emoji.textContent = msg.emoji;
+      title.textContent = msg.title;
+      body.innerHTML = `
+        <p>${msg.intro}</p>
+        <p style="margin-top:0.5rem;">台灣衛生福利部提供<strong>免費心理諮商</strong>，不用獨自面對：</p>
+        <a class="resource-link" href="https://dep.mohw.gov.tw/DOMHAOH/lp-4904-107.html" target="_blank">
+          🏥 衛福部心理健康資源專區 →
+        </a>
+        <a class="resource-link" style="margin-top:0.6rem;background:linear-gradient(135deg,#e08060,#c86040);" href="tel:1925">
+          📞 安心專線 1925（24小時免費）
+        </a>
+        <p style="font-size:0.78rem;color:var(--text-light);text-align:center;margin-top:0.8rem;">你不是一個人 ❤️</p>
+      `;
+    }
+
+    resPanel.classList.add('show');
+    setTimeout(() => resPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+  }
+
+  function reset() {
+    selected = null;
+    document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+    document.getElementById('otherWrap').classList.remove('show');
+    document.getElementById('otherInput').value = '';
+    document.getElementById('sliderPanel').classList.remove('show');
+    document.getElementById('resultPanel').classList.remove('show');
+    document.getElementById('slider').value = 5;
+    document.getElementById('scoreNum').textContent = '5';
+    document.getElementById('scoreNum').style.color = '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  updateScore(5);
+</script>
+</body>
+</html>
